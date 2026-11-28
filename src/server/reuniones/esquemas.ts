@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_BLOQUEOS, MAX_CLAVES, MAX_DIAS, MAX_NOMBRE, MAX_TITULO } from "@/lib/reunion/limites";
+import { MAX_BLOQUEOS, MAX_CLAVES, MAX_DESCRIPCION, MAX_DIAS, MAX_NOMBRE, MAX_TITULO } from "@/lib/reunion/limites";
 import { OPCIONES_BLOQUE } from "@/lib/reunion";
 
 // ---- validación de lo que llega del navegador ----
@@ -18,6 +18,7 @@ const zona = z.string().refine((z) => {
 
 export const esquemaReunion = z.object({
   titulo: z.string().trim().min(1).max(MAX_TITULO),
+  descripcion: z.string().trim().max(MAX_DESCRIPCION).optional(),
   zona,
   dias: z.array(fecha).min(1).max(MAX_DIAS),
   desde: hora,
@@ -37,6 +38,18 @@ export const esquemaRespuesta = z.object({
   /** Bloques en que puede, como "AAAA-MM-DD|fila" (la misma clave que usa la grilla). */
   bloques: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}\|\d{1,4}$/)).max(MAX_DIAS * 288),
 });
+
+/** Quién pide: la llave que se guardó al crear la reunión y/o el nombre con que quien organiza entró (con cuenta no hace falta nada). */
+const credenciales = {
+  tokenDueno: z.string().max(100).optional(),
+  nombre: z.string().trim().max(MAX_NOMBRE).optional(),
+};
+
+/** Editar la reunión: los mismos datos que al crearla (sin el nombre del organizador) y las credenciales de quien la creó. */
+export const esquemaEdicion = esquemaReunion.omit({ organizador: true }).extend(credenciales);
+
+/** Eliminar la reunión: solo las credenciales. */
+export const esquemaEliminar = z.object(credenciales);
 
 export const esquemaCierre = z.object({
   bloque: z.string().regex(/^\d{4}-\d{2}-\d{2}\|\d{1,4}$/).optional(),

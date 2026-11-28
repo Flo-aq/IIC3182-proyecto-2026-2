@@ -24,6 +24,13 @@ export function DetallesDialog({ open, onOpenChange, reunion: r, personas }: Pro
           <DialogTitle className="font-heading text-xl font-extrabold tracking-tight break-words">{r.titulo}</DialogTitle>
         </DialogHeader>
         <dl className="flex flex-col gap-3 text-sm">
+          {/* La descripción va primero y solo se ve si quien creó la reunión la escribió. */}
+          {r.descripcion && (
+            <div>
+              <dt className="text-xs text-muted-foreground">Descripción</dt>
+              <dd className="font-semibold break-words whitespace-pre-wrap">{r.descripcion}</dd>
+            </div>
+          )}
           {filas.map(([k, v]) => (
             <div key={k}>
               <dt className="text-xs text-muted-foreground">{k}</dt>

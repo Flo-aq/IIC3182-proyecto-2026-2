@@ -35,6 +35,10 @@ export default function Page() {
               {g.preguntas.map((p) => (
                 <details
                   key={p.pregunta}
+                  // Con `id`, la pregunta se puede enlazar (por ejemplo /faq#editar-respuesta) y se abre sola.
+                  id={p.id}
+                  // Un script de la página puede abrirla antes de pintar (si la dirección lleva su id): ese `open` no viene del servidor.
+                  suppressHydrationWarning
                   // Todas comparten el nombre: solo una pregunta queda abierta a la vez.
                   name="faq"
                   className="group border-b last:border-b-0"

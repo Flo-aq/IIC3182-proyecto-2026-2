@@ -9,6 +9,9 @@ import { useTieneLlave } from "@/lib/cuenta/dueno";
 import { MAX_NOMBRE } from "@/lib/reunion/limites";
 import { type PersonaSet, type ReunionConRespuestas, conjuntos } from "@/lib/reunion/respuestas";
 import { useSesion } from "@/lib/cuenta/sesion";
+import { agregarReciente } from "@/lib/cuenta/recientes";
+import { cantidad } from "@/lib/utilidades/plural";
+import { avisarGuardado } from "./dialogos/aviso-guardado";
 
 /** El nombre de la cuenta como se usa al responder: sin espacios de más y con el largo permitido. */
 const nombreDeCuenta = (n: string): string => n.replace(/\s+/g, " ").trim().slice(0, MAX_NOMBRE);
@@ -26,12 +29,12 @@ function entradaInicial(datos: ReunionConRespuestas, cuentaNombre: string | null
   return { nombre: previa?.nombre ?? nombre, retomada: previa?.nombre ?? null, disp: previa?.disp ?? null };
 }
 
-/** Las respuestas de los demás llegan solas: se actualizan al volver a la pestaña y cada medio minuto. */
+/** Las respuestas de los demás llegan solas: se actualizan al volver a la pestaña y cada 10 segundos. */
 export function useRefrescoAutomatico() {
   const router = useRouter();
   useEffect(() => {
     const actualizar = () => document.visibilityState === "visible" && router.refresh();
-    const cada = setInterval(actualizar, 30_000);
+    const cada = setInterval(actualizar, 10_000);
     document.addEventListener("visibilitychange", actualizar);
     return () => {
       clearInterval(cada);
@@ -58,6 +61,8 @@ export function useRespuesta(datos: ReunionConRespuestas, esDuenoCuenta: boolean
   const [retomada, setRetomada] = useState<string | null>(entrada?.retomada ?? null);
   const entroComoOrganizador = listo && Boolean(datos.organizador) && nombre.trim().toLowerCase() === datos.organizador?.trim().toLowerCase();
   const esDueno = esDuenoCuenta || tieneLlave || entroComoOrganizador;
+  /** Con una respuesta guardada, Mi horario se ve en "Solo lectura" hasta que se aprieta "Editar mi respuesta". */
+  const [editando, setEditando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   /** Si lo que acabas de guardar quedó como integrante clave (hasta que llegue la lista actualizada del servidor). */
   const [claveGuardada, setClaveGuardada] = useState(false);
@@ -91,9 +96,12 @@ export function useRespuesta(datos: ReunionConRespuestas, esDuenoCuenta: boolean
     return [...demas, yo];
   }, [otros, guardadas, nombre, esClave]);
 
+  /** Solo lectura: ya hay una respuesta guardada y no se está editando. Una primera respuesta siempre se puede marcar. */
+  const solectura = guardadas !== null && !editando;
+
   const cambiar = (claves: string[], poner: boolean) =>
     setMias((prev) => {
-      if (claves.every((k) => prev.has(k) === poner)) return prev;
+      if (solectura || claves.every((k) => prev.has(k) === poner)) return prev;
       const sig = new Set(prev);
       for (const k of claves) {
         if (poner) sig.add(k);
@@ -107,6 +115,32 @@ export function useRespuesta(datos: ReunionConRespuestas, esDuenoCuenta: boolean
   const textoHoras = `${Number.isInteger(horas) ? horas : horas.toFixed(1).replace(".", ",")} h`;
   const sinCambios = guardadas !== null && guardadas.length === mias.size && guardadas.every((k) => mias.has(k));
 
+  /** Cuántos bloques cambiaron respecto de lo guardado (los que se agregaron más los que se quitaron). */
+  const cambios = (() => {
+    if (guardadas === null) return 0;
+    const g = new Set(guardadas);
+    return guardadas.filter((k) => !mias.has(k)).length + [...mias].filter((k) => !g.has(k)).length;
+  })();
+
+  const empezarEditar = () => setEditando(true);
+  /** Sale de la edición y vuelve a lo que estaba guardado. */
+  const cancelarEdicion = () => {
+    toast.dismiss(avisoBorrado.current ?? undefined);
+    setMias(new Set(guardadas ?? []));
+    setEditando(false);
+  };
+  /** Quita todos los bloques marcados; el aviso permite deshacerlo mientras sigue a la vista. */
+  const avisoBorrado = useRef<string | number | null>(null);
+  const borrarSeleccion = () => {
+    if (solectura || mias.size === 0) return;
+    const previo = mias;
+    setMias(new Set());
+    avisoBorrado.current = toast.success(`Se borraron ${cantidad(previo.size, "bloque", "bloques")}`, {
+      duration: 8000,
+      action: { label: "Deshacer", onClick: () => setMias(previo) },
+    });
+  };
+
   /** Entra a Mi horario con ese nombre; si ya había una respuesta con él, la carga para editarla. */
   const entrarComo = (escrito: string) => {
     const buscar = escrito.trim().toLowerCase();
@@ -116,7 +150,8 @@ export function useRespuesta(datos: ReunionConRespuestas, esDuenoCuenta: boolean
       setNombre(previa.nombre);
       setMias(new Set(previa.disp));
       setGuardadas(previa.disp);
-      toast.success(`Cargamos la respuesta de ${previa.nombre}`, { description: "Ya puedes cambiar tus horarios." });
+      setEditando(false);
+      toast.success(`Cargamos la respuesta de ${previa.nombre}`, { description: "Para cambiar tus horarios, aprieta “Editar mi respuesta”." });
     } else {
       setNombre(escrito.trim());
       setRetomada(null);
@@ -144,11 +179,13 @@ export function useRespuesta(datos: ReunionConRespuestas, esDuenoCuenta: boolean
       setMias(new Set());
       setGuardadas(null);
     }
+    setEditando(false);
     setListo(false);
     setEntroSinAcceso(false);
   };
 
   const guardar = async () => {
+    toast.dismiss(avisoBorrado.current ?? undefined);
     if (guardando) return;
     setGuardando(true);
     try {
@@ -158,13 +195,16 @@ export function useRespuesta(datos: ReunionConRespuestas, esDuenoCuenta: boolean
         porDefecto: "No pudimos guardar tus horarios.",
       });
       setGuardadas([...mias]);
+      // Lo guardado queda en "Solo lectura" hasta que se vuelva a apretar "Editar mi respuesta".
+      setEditando(false);
       // Desde ahora esta respuesta existe en el servidor: seguimos editándola y no se cuenta dos veces.
       setRetomada(nombre.trim().replace(/\s+/g, " "));
       setClaveGuardada(cuerpo.clave);
+      agregarReciente({ slug, titulo: datos.reunion.titulo, rol: "respondida" });
       if (cuerpo.claveDenegada) {
         toast.warning("Guardado ✓, pero ya no quedaban lugares de integrante clave", { description: "Quedaste como participante normal." });
       } else {
-        toast.success("Guardado ✓", { description: "Vuelve a este link y escribe el mismo nombre para cambiar tus horarios." });
+        avisarGuardado();
       }
       router.refresh();
     } catch (e) {
@@ -196,6 +236,12 @@ export function useRespuesta(datos: ReunionConRespuestas, esDuenoCuenta: boolean
     marcados,
     textoHoras,
     sinCambios,
+    cambios,
+    solectura,
+    editando,
+    empezarEditar,
+    cancelarEdicion,
+    borrarSeleccion,
     continuar,
     cambiarNombre,
     guardar,

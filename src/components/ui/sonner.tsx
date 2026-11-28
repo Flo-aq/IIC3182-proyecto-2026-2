@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, Loader2Icon } from "lucide-react"
+import { CheckIcon, InfoIcon, TriangleAlertIcon, Loader2Icon } from "lucide-react"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
@@ -12,8 +12,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
+        // Los avisos de éxito llevan el check en un círculo amarillo (el lima de la app) sobre fondo blanco con borde.
         success: (
-          <CircleCheckIcon className="size-4" />
+          <span className="grid size-5 place-items-center rounded-full bg-lime text-foreground">
+            <CheckIcon className="size-3" strokeWidth={3} />
+          </span>
         ),
         info: (
           <InfoIcon className="size-4" />
@@ -39,7 +42,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "cn-toast !px-5 !py-4",
+          success: "[&_[data-icon]]:!size-5",
           // El aviso de error va con fondo rojo suave, título e ícono rojos y el resto del texto en negro.
           error:
             "!border-destructive/40 !bg-[color-mix(in_srgb,var(--destructive)_10%,var(--background))] !text-foreground [&_[data-icon]]:!text-destructive [&_[data-title]]:!text-destructive",

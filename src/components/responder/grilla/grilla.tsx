@@ -37,6 +37,8 @@ type Props = {
   onCambiar?: (claves: string[], poner: boolean) => void;
   /** Si es true, arrastrar pinta; si no, arrastrar desplaza y un toque pinta de a un bloque. */
   arrastrar?: boolean;
+  /** Modo "mia" en solo lectura: se ve lo marcado, pero no se puede cambiar. */
+  soloLectura?: boolean;
   /** Modo "grupo": las personas que respondieron, para colorear. */
   personas?: PersonaSet[];
   fijado?: string | null;
@@ -55,7 +57,7 @@ type Props = {
  * si caben, no hay scroll; si no, se desplaza y los días y las horas quedan fijos.
  * Con más de 5 columnas, las 5 primeras ocupan todo el ancho y el resto se ve con scroll, salvo que quepan más con un ancho cómodo.
  */
-export function Grilla({ reunion: r, columnas, bloqueados, modo, mias, onCambiar, arrastrar = true, personas, fijado, onFijar, onVer, onDesborda, compacta = false, todosLosDias = false }: Props) {
+export function Grilla({ reunion: r, columnas, bloqueados, modo, mias, onCambiar, arrastrar = true, soloLectura = false, personas, fijado, onFijar, onVer, onDesborda, compacta = false, todosLosDias = false }: Props) {
   const ajustarAncho = compacta || todosLosDias;
   // En una pantalla ancha, Respuestas se ve más chica (solo se mira, no se rellena): filas y columnas más finas.
   // Las filas miden lo mismo que en Mi horario (si no caben todas las horas, se desplaza); los días siempre caben a lo ancho.
@@ -79,6 +81,25 @@ export function Grilla({ reunion: r, columnas, bloqueados, modo, mias, onCambiar
     observador.observe(el);
     return () => observador.disconnect();
   }, []);
+
+  // El pintado termina siempre que se suelta o se cancela el puntero, aunque sea fuera de la grilla o de la ventana,
+  // y cuando la grilla pasa a solo lectura.
+  useEffect(() => {
+    const fin = () => {
+      pintando.current = null;
+    };
+    window.addEventListener("pointerup", fin);
+    window.addEventListener("pointercancel", fin);
+    window.addEventListener("blur", fin);
+    return () => {
+      window.removeEventListener("pointerup", fin);
+      window.removeEventListener("pointercancel", fin);
+      window.removeEventListener("blur", fin);
+    };
+  }, []);
+  useEffect(() => {
+    if (soloLectura) pintando.current = null;
+  }, [soloLectura]);
 
   useEffect(() => {
     const el = caja.current;
@@ -152,11 +173,11 @@ export function Grilla({ reunion: r, columnas, bloqueados, modo, mias, onCambiar
           <div
             key={clave}
             data-c={k}
-            className={`cursor-pointer ${e === "s" ? "bg-primary" : "bg-pista"}`}
+            className={`${soloLectura ? "cursor-default" : "cursor-pointer"} ${e === "s" ? "bg-primary" : "bg-pista"}`}
             style={estilo}
             aria-label={`${DIAS[desdeIso(c.dia).getDay()]} ${desdeIso(c.dia).getDate()} ${hora}`}
             onClick={() => {
-              if (!arrastrar) onCambiar?.([k], e !== "s");
+              if (!arrastrar && !soloLectura) onCambiar?.([k], e !== "s");
             }}
           />,
         );
@@ -193,24 +214,36 @@ export function Grilla({ reunion: r, columnas, bloqueados, modo, mias, onCambiar
         style={{
           gridTemplateColumns: `${etiquetas}px repeat(${columnas.length}, ${ajustarAncho ? "minmax(0, 1fr)" : ancho})`,
           gridTemplateRows: `${altoDia}px repeat(${filas}, minmax(${filaMin}px, 1fr))`,          columnGap: 4,
-          touchAction: modo === "mia" && arrastrar ? "none" : undefined,
+          touchAction: modo === "mia" && arrastrar && !soloLectura ? "none" : undefined,
         }}
         onPointerDown={(e) => {
-          if (modo !== "mia" || !arrastrar || !mias) return;
+          if (modo !== "mia" || !arrastrar || soloLectura || !mias) return;
           const c = (e.target as HTMLElement).closest<HTMLElement>("[data-c]");
           if (!c) return;
           const poner = !mias.has(c.dataset.c!);
           pintando.current = { poner };
           onCambiar?.([c.dataset.c!], poner);
+          // La grilla "captura" el puntero: así el movimiento y el soltar le llegan aunque el mouse o el dedo salgan de ella.
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            // Sin captura, el pintado igual termina con el aviso de la ventana (ver arriba).
+          }
           e.preventDefault();
         }}
         onPointerMove={(e) => {
           if (!pintando.current) return;
+          // Sin ningún botón ni dedo apretado, el pintado ya terminó (por ejemplo, si el aviso de soltar se perdió).
+          if (e.buttons === 0) {
+            pintando.current = null;
+            return;
+          }
           const c = celdaDe(e.clientX, e.clientY);
           if (c) onCambiar?.([c.dataset.c!], pintando.current.poner);
         }}
         onPointerUp={() => (pintando.current = null)}
         onPointerCancel={() => (pintando.current = null)}
+        onLostPointerCapture={() => (pintando.current = null)}
       >
         <div className={`sticky top-0 left-0 z-[3] ${fondo}`} />
         {columnas.map((c) => {

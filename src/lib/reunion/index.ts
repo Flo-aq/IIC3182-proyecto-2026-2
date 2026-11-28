@@ -22,6 +22,8 @@ export type Bloqueo = { id: string; dias: string[]; desde: string; hasta: string
 
 export type Reunion = {
   titulo: string;
+  /** De qué trata la reunión (opcional): la ve quien responde, en "Ver info". */
+  descripcion?: string;
   zona: string;
   /** Días elegidos, formato AAAA-MM-DD, en la zona horaria de la reunión. */
   dias: string[];
@@ -116,14 +118,14 @@ export const mananaDe = (hoy: Date): Date => {
   return d;
 };
 
-export function proximosHabiles(hoy: Date, cantidad: number): string[] {
-  const salida: string[] = [];
+/** Los `cantidad` días seguidos que parten mañana, fines de semana incluidos: así quien crea no se encuentra con saltos que no pidió. */
+export function proximosDias(hoy: Date, cantidad: number): string[] {
   const d = mananaDe(hoy);
-  while (salida.length < cantidad) {
-    if (d.getDay() > 0 && d.getDay() < 6) salida.push(aIso(d));
+  return Array.from({ length: cantidad }, () => {
+    const iso = aIso(d);
     d.setDate(d.getDate() + 1);
-  }
-  return salida;
+    return iso;
+  });
 }
 
 type ConfigBloques = Pick<Reunion, "desde" | "hasta" | "bloqueMin" | "bloqueos">;
@@ -223,7 +225,7 @@ export function problemas(r: Reunion): Problema[] {
     salida.push({ campo: "horario", etiqueta: "Horario", mensaje: "la hora de término debe ser después de la de inicio." });
   }
   r.bloqueos.forEach((b, i) => {
-    const etiqueta = `Bloquear horarios, regla ${i + 1}`;
+    const etiqueta = `Bloquear horarios, bloqueo ${i + 1}`;
     if (!b.dias.length) salida.push({ campo: "bloqueos", etiqueta, mensaje: "elige al menos un día.", regla: b.id });
     else if (aMinutos(b.hasta) <= aMinutos(b.desde)) {
       salida.push({ campo: "bloqueos", etiqueta, mensaje: '"hasta" debe ser después de "desde".', regla: b.id });

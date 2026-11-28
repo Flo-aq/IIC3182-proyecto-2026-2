@@ -68,3 +68,13 @@ export async function nombreDelOrganizador(eventId: string): Promise<string | nu
   if (error) return null;
   return (data as { owner_name: string | null } | null)?.owner_name ?? null;
 }
+
+/**
+ * La descripción de la reunión, aparte del resto por la misma razón que el nombre del organizador: si todavía no se corrió la
+ * migración que crea la columna `description`, solo falla esto (se trata como "sin descripción") y la reunión se sigue abriendo.
+ */
+export async function descripcionDe(eventId: string): Promise<string | null> {
+  const { data, error } = await db().from("events").select("description").eq("id", eventId).maybeSingle();
+  if (error) return null;
+  return (data as { description: string | null } | null)?.description ?? null;
+}

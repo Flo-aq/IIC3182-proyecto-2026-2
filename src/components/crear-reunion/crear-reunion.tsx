@@ -2,6 +2,7 @@
 
 import { CAMPO_TEXTO, PAD } from "@/lib/utilidades/estilos";
 import { Info, Pencil } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +14,8 @@ import { Input } from "@/components/ui/input";
 import { pedir } from "@/lib/api";
 import { guardarLlave } from "@/lib/cuenta/dueno";
 import { guardarOrganizador } from "@/lib/cuenta/organizador";
+import { agregarReciente, useRecientes } from "@/lib/cuenta/recientes";
+import { cantidad } from "@/lib/utilidades/plural";
 import { copiar } from "@/lib/utilidades/portapapeles";
 import { useSesion } from "@/lib/cuenta/sesion";
 import type { PlantillaDeCuenta } from "@/lib/cuenta/plantillas";
@@ -24,12 +27,13 @@ import {
   type Reunion,
   aplicarPlantilla,
   mananaDe,
-  proximosHabiles,
+  proximosDias,
 } from "@/lib/reunion";
 import { ID_AVISO, avisar, todosLosProblemas } from "./avisos-crear";
 import { Exito } from "./exito";
 import { FilasAcordeon, useFilasConfiguracion } from "../formularios/filas-configuracion";
 import { filasDeCrear } from "./filas-crear";
+import { PrimeraVisita } from "./primera-visita";
 import { InfoDialog } from "./resumen/info-dialog";
 import { AreaScroll } from "../comunes/area-scroll";
 import { ResumenReunion } from "./resumen/resumen";
@@ -57,6 +61,9 @@ type Props = {
 
 export function CrearReunion({ plantillasPropias = [], tagsDeLaCuenta = [] }: Props) {
   const { conCuenta } = useSesion();
+  // Sin cuenta, el banner de arriba lleva a las reuniones que este navegador creó o respondió (si hay alguna).
+  const recientes = useRecientes();
+  const hayRecientes = !conCuenta && recientes.length > 0;
   const propias = plantillasPropias;
   /** Quien organiza sin cuenta escribe su nombre: con él podrá cerrar la reunión desde cualquier dispositivo (con cuenta no hace falta). */
   const [organizador, setOrganizador] = useState("");
@@ -83,7 +90,7 @@ export function CrearReunion({ plantillasPropias = [], tagsDeLaCuenta = [] }: Pr
     const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHoy(ahora);
-    setR((prev) => ({ ...prev, dias: proximosHabiles(ahora, 5), zona: zona || prev.zona }));
+    setR((prev) => ({ ...prev, dias: proximosDias(ahora, 5), zona: zona || prev.zona }));
   }, []);
 
   // Si se llega desde "Usar" en el perfil (/?plantilla=<id>), la reunión parte con esa plantilla ya aplicada. Las plantillas
@@ -178,6 +185,7 @@ export function CrearReunion({ plantillasPropias = [], tagsDeLaCuenta = [] }: Pr
       });
       // La llave del creador queda en este navegador: con ella podrá cerrar la reunión aunque no tenga cuenta.
       guardarLlave(cuerpo.slug, cuerpo.tokenDueno);
+      agregarReciente({ slug: cuerpo.slug, titulo: r.titulo.trim(), rol: "creada" });
       if (pideNombre) guardarOrganizador(cuerpo.slug, organizador.trim());
       // El link se copia solo: es lo primero que se hace con una reunión nueva. Si el navegador no deja, la pantalla lo avisa.
       const copiado = await copiar(`${window.location.origin}/e/${cuerpo.slug}`);
@@ -197,8 +205,16 @@ export function CrearReunion({ plantillasPropias = [], tagsDeLaCuenta = [] }: Pr
   return (
     <div className="flex h-dvh min-h-[40rem] flex-col bg-background">
       <div className="sticky top-0 z-30 bg-background">
-      <AvisoSuperior>No necesitas cuenta para crear una reunión</AvisoSuperior>
-      <BarraSuperior />
+      <AvisoSuperior>
+        {hayRecientes ? (
+          <Link href="/recientes" className="font-semibold hover:underline">
+            Tienes {cantidad(recientes.length, "reunión reciente", "reuniones recientes")} · <b className="underline underline-offset-2">Ver ›</b>
+          </Link>
+        ) : (
+          "No necesitas cuenta para crear una reunión"
+        )}
+      </AvisoSuperior>
+      <BarraSuperior ayuda="crear" />
       </div>
 
       <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col md:max-w-xl lg:max-w-5xl">
@@ -250,7 +266,7 @@ export function CrearReunion({ plantillasPropias = [], tagsDeLaCuenta = [] }: Pr
             obligatorio
             errorAlLado
             error={camposMalos.has("organizador") ? "Escribe tu nombre" : undefined}
-            ayuda="Para cerrar la reunión después, desde cualquier dispositivo: entra con este mismo nombre."
+            ayuda="Con este mismo nombre podrás concretar el horario, editar o eliminar la reunión desde cualquier dispositivo."
           >
             {(campo) => (
               <Input
@@ -320,6 +336,7 @@ export function CrearReunion({ plantillasPropias = [], tagsDeLaCuenta = [] }: Pr
       <ResumenDialog open={verResumen} onOpenChange={setVerResumen} reunion={r} onCrear={crear} />
 
       <InfoDialog open={info} onOpenChange={setInfo} />
+      <PrimeraVisita />
       </div>
     </div>
   );

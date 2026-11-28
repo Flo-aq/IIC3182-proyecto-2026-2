@@ -45,7 +45,7 @@ export function PerfilConSesion() {
   if (error && !datos) {
     return (
       <div className={PAGINA}>
-        <BarraSuperior />
+        <BarraSuperior ayuda="perfil" />
         <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-16 text-center">
           <p className="text-sm text-muted-foreground">{error}</p>
           <Button type="button" variant="outline" className={`${BOTON.secundario} px-6`} onClick={() => { setError(null); setIntento((n) => n + 1); }}>
@@ -59,7 +59,7 @@ export function PerfilConSesion() {
   if (!datos) {
     return (
       <div className={PAGINA}>
-        <BarraSuperior />
+        <BarraSuperior ayuda="perfil" />
         <main className="flex flex-1 items-center justify-center pb-16 text-sm text-muted-foreground" aria-live="polite">
           Cargando tu perfil…
         </main>

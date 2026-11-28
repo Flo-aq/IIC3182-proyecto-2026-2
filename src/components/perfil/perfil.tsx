@@ -172,7 +172,7 @@ export function Perfil({ reunionesIniciales, plantillasIniciales }: { reunionesI
 
   return (
     <div className="mx-auto flex min-h-dvh w-full flex-col bg-background pb-8 lg:max-w-[88rem]">
-      <BarraSuperior />
+      <BarraSuperior ayuda="perfil" />
 
       <main className={`mx-auto flex w-full max-w-2xl flex-col lg:max-w-none ${PAD}`}>
         <h1 className="mt-2 font-heading text-xl font-extrabold tracking-tight">Tu perfil</h1>

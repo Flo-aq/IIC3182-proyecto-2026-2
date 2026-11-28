@@ -1,10 +1,9 @@
 "use client";
 
 import { PAGINA } from "@/lib/utilidades/estilos";
-import { cantidad } from "@/lib/utilidades/plural";
 import { Check, Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { BarraSuperior } from "@/components/comunes/barra-superior";
 import { Button } from "@/components/ui/button";
@@ -13,9 +12,6 @@ import { useOrigen } from "@/lib/utilidades/cliente";
 import { copiar } from "@/lib/utilidades/portapapeles";
 import { type Reunion, resumenBloques, resumenDias, textoHorario, zonaCorta } from "@/lib/reunion";
 import { resumenBloqueos } from "./resumen/resumen";
-
-/** Segundos que se muestra esta pantalla antes de llevar a la reunión. */
-const ESPERA = 5;
 
 type Props = {
   codigo: string;
@@ -28,18 +24,8 @@ type Props = {
 export function Exito({ codigo, reunion: r, copiado: yaCopiado, onOtra }: Props) {
   const router = useRouter();
   const [copiado, setCopiado] = useState(yaCopiado);
-  const [faltan, setFaltan] = useState(ESPERA);
   const origen = useOrigen();
   const enlace = `${origen}/e/${codigo}`;
-
-  // Cuenta regresiva hasta llevar a la reunión; "Crear otra reunión" la corta porque esta pantalla desaparece.
-  useEffect(() => {
-    const cada = setInterval(() => setFaltan((n) => n - 1), 1000);
-    return () => clearInterval(cada);
-  }, []);
-  useEffect(() => {
-    if (faltan <= 0) router.push(`/e/${codigo}`);
-  }, [faltan, codigo, router]);
 
   // Sin permiso del navegador, el enlace queda visible para copiarlo a mano.
   const copiarLink = async () => {
@@ -48,6 +34,7 @@ export function Exito({ codigo, reunion: r, copiado: yaCopiado, onOtra }: Props)
 
   const filas: [string, string][] = [
     ["Reunión", r.titulo.trim()],
+    ...(r.descripcion?.trim() ? ([["Descripción", r.descripcion.trim()]] as [string, string][]) : []),
     ["Días", resumenDias(r.dias)],
     ["Horario", textoHorario(r)],
     ["Bloques", resumenBloques(r)],
@@ -58,7 +45,7 @@ export function Exito({ codigo, reunion: r, copiado: yaCopiado, onOtra }: Props)
 
   return (
     <div className={PAGINA}>
-      <BarraSuperior />
+      <BarraSuperior ayuda="crear" />
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-6 md:max-w-xl">
         <div className="grid size-14 place-items-center rounded-full bg-lime">
           <Check className="size-7" />
@@ -77,11 +64,9 @@ export function Exito({ codigo, reunion: r, copiado: yaCopiado, onOtra }: Props)
         </p>
 
         <div className="flex flex-col gap-2 rounded-2xl bg-accent p-3.5" aria-live="polite">
-          <p className="text-sm font-semibold">
-            Te llevamos a la reunión en {cantidad(Math.max(faltan, 0), "segundo", "segundos")}.
-          </p>
+          <p className="text-sm font-semibold">Cuando quieras, ve a la reunión y marca tu horario.</p>
           <Button className={BOTON.principal} onClick={() => router.push(`/e/${codigo}`)}>
-            Ir a la reunión ahora
+            Ir a la reunión
           </Button>
         </div>
 

@@ -76,7 +76,7 @@ export function CerrarDialog({
       await pedir<void>(`/api/events/${slug}/close`, {
         method: "POST",
         body: JSON.stringify({ bloque: elegido, tokenDueno: leerLlave(slug), nombre }),
-        porDefecto: "No pudimos cerrar la reunión.",
+        porDefecto: "No pudimos concretar el horario.",
       });
       // El popup no se cierra: pasa a la confirmación, donde se puede agregar al calendario o copiar el mensaje.
       setConfirmado(elegido);
@@ -92,15 +92,15 @@ export function CerrarDialog({
   };
 
   const titulo = confirmado
-    ? "Reunión cerrada"
+    ? "Horario concretado"
     : porConfirmar
-      ? "¿Cerrar la reunión?"
-      : "Cerrar reunión";
+      ? "¿Concretar el horario?"
+      : "Concretar horario";
   const descripcion = confirmado
     ? "Agrégala a tu calendario o comparte la confirmación con el grupo."
     : porConfirmar
-      ? "Cerrar es definitivo: después no se podrá cambiar el horario ni las respuestas."
-      : "Elige el horario definitivo. Cuando cierres la reunión, nadie podrá cambiar sus respuestas.";
+      ? "Concretar es definitivo: después no se podrá cambiar el horario ni las respuestas."
+      : "Elige el horario definitivo. Cuando lo concretes, nadie podrá cambiar sus respuestas.";
 
   return (
     <Dialog
@@ -177,7 +177,7 @@ export function CerrarDialog({
                   disabled={cerrando}
                   onClick={cerrar}
                 >
-                  {cerrando ? "Cerrando…" : "Sí, cerrar"}
+                  {cerrando ? "Concretando…" : "Sí, concretar"}
                 </Button>
               </div>
             </div>
@@ -263,7 +263,7 @@ export function CerrarDialog({
                   disabled={!elegido}
                   onClick={() => setPorConfirmar(true)}
                 >
-                  Cerrar reunión
+                  Concretar horario
                 </Button>
               </div>
             </div>
