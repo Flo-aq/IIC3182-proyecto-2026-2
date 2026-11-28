@@ -2,7 +2,7 @@
 
 **IIC3182 Interfaces Humano-Computador · Semestre 2026-2**
 
-Registro cronológico de la conversación con Claude Code durante el diseño y la construcción del prototipo de la Entrega 2. Contiene 236 mensajes, del 26 al 30 de octubre de 2026. No reemplaza al anexo de uso de IA ni a la reflexión del informe: es el respaldo de los prompts y del flujo de trabajo.
+Registro cronológico de la conversación con Claude Code durante el diseño y la construcción del prototipo de la Entrega 2.  La sección 6 agrega los mensajes de diseño de la Entrega 3 (28 de noviembre). Contiene 236 mensajes, del 26 al 30 de octubre de 2026. No reemplaza al anexo de uso de IA ni a la reflexión del informe: es el respaldo de los prompts y del flujo de trabajo.
 
 ## 1. Contexto
 
@@ -2835,3 +2835,436 @@ Registro cronológico de la conversación con Claude Code durante el diseño y l
 
 ---
 
+
+## 6. Entrega 3: respuesta al informe del Grupo 3 (28 de noviembre de 2026)
+
+Continuación del registro anterior. Son los mensajes de la conversación del 28 de noviembre en los que se decidieron, pantalla por pantalla, los cambios de la página para responder al informe de usabilidad del Grupo 3. Se lee igual que la sección 5, con la numeración a continuación (237 a 270: 34 mensajes). Cada entrada indica con **Decisión** a qué decisión del archivo de decisiones de diseño corresponde (D-47 a D-54), para poder cruzar los dos registros.
+
+- **Qué incluye.** Solo los mensajes que tienen que ver con el diseño y las decisiones sobre la página. Se omitieron los de otro tema (dónde están las conversaciones, la memoria del proyecto, este mismo registro), las despedidas y los avisos automáticos del sistema.
+- **Texto pegado.** El resumen de los hallazgos del informe que se pegó en el mensaje 237 no se reproduce completo; está en el informe del grupo.
+- **Fechas.** Hora local de Chile (UTC−3), según el registro de la sesión.
+- **Lo que pasó entre los mensajes 269 y 270.** Después de elegir el estilo de los avisos, Claude trabajó de forma autónoma varias horas: plan, implementación completa en `dev`, simulación de los flujos, revisión de código y capturas «antes» y «después». Eso no tiene mensajes de la persona y está resumido en `hallazgos-y-cambios.md` y en los registros de `Docs`.
+- **Mapa de decisiones.** D-47 Compartir en tres grupos; D-48 Editar y eliminar la reunión; D-49 «Reunión creada» sin redirección y reuniones recientes; D-50 Solo lectura, editar mi respuesta y borrar selección; D-51 Descripción; D-52 Textos y ayuda en el flujo; D-53 Aviso al guardar y FAQ según la pantalla; D-54 Avisos, refresco, arrastre y 5 días.
+
+### 237 · 2026-11-28 01:35
+
+**Mensaje:**
+
+> los hallazgos los resumi en "
+>
+> *[texto pegado: resumen de los hallazgos del informe del Grupo 3]*
+>
+> " 
+>
+> *[texto pegado: resumen de los hallazgos del informe del Grupo 3]*
+>
+>  Tenemos que hacer un plan sobre como implementarlos, el orden, y para cada cosa que modifique la interfaz, debes mostrarme como se ve actualmente, y 20 variaciones de como lo implementamos. tambien, levantar en local host la interfaz (desde wsl). no se si decidi y cubri todos los hallazgos mencionados, si no los cubri, con un cuestionario preguntame.
+
+**Claude (síntesis):** Levantó la app en localhost:3000 sin cambiar código e incorporó al plan los hallazgos del informe que no estaban cubiertos (4, 7 y 9, más renombrar términos, borrar selección y mostrar la descripción). Avisó que 20 variaciones por cada una de las ocho piezas probablemente no alcanzaban hoy y propuso un orden de prioridad.
+
+---
+
+### 238 · 2026-11-28 01:42
+
+**Mensaje:**
+
+> si alcanza para todo, asi que enves de orden de prioridad, que sea por orden de implementacion. sigue con las capturas y artifact
+
+**Claude (síntesis):** Sacó capturas del estado actual con Playwright y publicó un artifact con variaciones por pieza (180 en total, nueve secciones en orden de implementación), cada una con pros y contras y un botón «Elegir esta». Dijo que el arrastre, el refresco a 10 s y los 5 días por defecto se corrigen sin variaciones.
+
+---
+
+### 239 · 2026-11-28 01:57
+
+**Mensaje:**
+
+> pero vamos una decision por una, osea solo veamos/decidamos el punto 1. cuando ese este decidido, el 2, y asi
+
+**Decisión:** D-47, D-48
+
+**Claude (síntesis):** Pasó a decidir de a un punto. Presentó el punto 1 (editar y cancelar la reunión) con sus tres decisiones: dónde van los botones, cómo se confirma cancelar y cómo se avisa que no se puede editar. Recomendó la variación 1.15 y una alternativa más liviana (1.3).
+
+---
+
+### 240 · 2026-11-28 01:58
+
+**Mensaje:**
+
+> que es fijar horario?
+
+**Decisión:** D-47
+
+**Claude (síntesis):** Explicó que «Fijar horario» era el nombre propuesto para el botón «Cerrar reunión» que ya existe (elegir la hora final y dejar la reunión cerrada con calendario). Reconoció el origen del cambio, que en el informe «cerrar» suena a borrar, y preguntó si Cancelar y ese botón conviven en la misma tarjeta.
+
+---
+
+### 241 · 2026-11-28 02:02
+
+**Mensaje:**
+
+> pero fijar horario no se entiende, tendria que ser algo como concretar, o algo asi. creo que ninguna idea me gusta, hay que ver las funciones de los botones, y cual seria la mejor agrupacion segun funcion e importancia; enves de cancelar reunion, pondria eliminar o borrar; el boton de editar debe quedar bloqueado si es que no se puede, y si me paro o lo apreto, salir por que no se puede editar; evaluar si como son 4 botones, se pueden poner solo con iconos; seguir reglas de ui/ux
+
+**Decisión:** D-47, D-48, D-52
+
+**Claude (síntesis):** Aceptó la crítica y rehízo la sección 1: ordenó los botones por función, frecuencia y riesgo; los agrupó en Compartir, Seguimiento y Gestionar; renombró a «Concretar horario» y «Eliminar»; y evaluó dejar solo íconos (sirve para lápiz y papelera, no como regla única). Publicó 20 variaciones nuevas.
+
+---
+
+### 242 · 2026-11-28 02:11
+
+**Mensaje:**
+
+> Vamos por parte, me gusta el orden de botones de 1.1, pero quitaste cosas, como poder ver quien ya respondio. copiar link y copiar resumen podrian ir uno al lado del otro, y que ver texto resumen abra un modal/popup. para eliminar, me gusta lo del checkbox, y le añadiria el texto de cuantas personas ya respondieron (eso seria un modal/popup?). para lo de editar, veamos como quedan con el orden de botones que elegi
+
+**Decisión:** D-47, D-48
+
+**Claude (síntesis):** Actualizó la sección 1 con el orden elegido (1.1): Copiar link y Resumen lado a lado, popup con el texto del resumen y tarjeta de quién respondió. Propuso que Eliminar sea un popup con casilla y la cantidad de personas que ya respondieron, y dejó 20 variaciones para explicar «Editar bloqueado».
+
+---
+
+### 243 · 2026-11-28 02:18
+
+**Mensaje:**
+
+> el copiar resumen y ver texto del resumen queda raro. sobre el popup de eliminar, quita "“Eliminar” se activa al marcar la casilla.", y que salga menos texto, y que no salga la lista de gente que ya respondio, y le falta un poco dxe "aire" (esta todo como apretado). 1.3 para lo de editar, pero no poner candado, un simbolo de alerta en el texto, y en el boton dejar el lapiz (que aparezca al apretar o hacer hover)
+
+**Decisión:** D-47, D-48
+
+**Claude (síntesis):** Ajustó el popup de Eliminar (sin nota de la casilla ni lista de nombres, con más aire) y dejó Editar según 1.3: botón gris con lápiz y, al apretar o pasar el mouse, un texto con triángulo de alerta. Para el resumen propuso seis formas y recomendó el botón dividido Resumen | ojo.
+
+---
+
+### 244 · 2026-11-28 02:21
+
+**Mensaje:**
+
+> 1.1. ahora veamos como se ve 1 en desktop.
+
+**Decisión:** D-47
+
+**Claude (síntesis):** Eligió el botón dividido (1.1) y agregó la versión de escritorio: tarjeta flotante de Compartir con el mismo orden, Editar con el mouse encima y popups centrados para el resumen y Eliminar.
+
+---
+
+### 245 · 2026-11-28 02:24
+
+**Mensaje:**
+
+> yo recordaba que en desktop era un panel lateral, no un modal
+
+**Decisión:** D-47
+
+**Claude (síntesis):** Aclaró que escritorio usa hoy una tarjeta flotante anclada al botón Compartir (decisión D-25) y que el panel lateral fue una versión anterior. Ofreció dejarla o volver al panel lateral, y recomendó dejarla.
+
+---
+
+### 246 · 2026-11-28 02:26
+
+**Mensaje:**
+
+> era una duda, esta bien asi. sobre editar en deektop, dejaria el espacio resservado para el mensaje rojo, asi no se agranda cuando aparece. sobre 2, no hay que hacer una nueva vista, solo no redirigir automaticamente.
+
+**Decisión:** D-48, D-49
+
+**Claude (síntesis):** Cerró el punto 1: reservó el espacio del mensaje de Editar bloqueado para que la tarjeta no crezca. Para el punto 2 quitó las variaciones de «Reunión creada» y propuso el cambio mínimo (sin cuenta regresiva ni redirección, frase nueva y botón «Ir a la reunión»).
+
+---
+
+### 247 · 2026-11-28 02:30
+
+**Mensaje:**
+
+> me parecen los cambios minimos. para las reuniones recientes, estaba pensando que lo mejor seria mandar a una nueva vista, y pondria un banner abajo o arriba de "No necesitas cuenta para crear una reunión" con un boton para abrir esa vista. en terminos de ui/ux, que opinas?
+
+**Decisión:** D-49
+
+**Claude (síntesis):** Estuvo de acuerdo con una vista nueva para recientes en vez de un modal y señaló dos riesgos (dos franjas apiladas; quien tiene cuenta no lo necesita). Propuso que el mismo banner amarillo cambie de «No necesitas cuenta…» a «Tienes N reuniones recientes · Ver ›», solo sin sesión y con al menos una reunión.
+
+---
+
+### 248 · 2026-11-28 02:33
+
+**Mensaje:**
+
+> estoy de acuerdo con "Quien tiene cuenta no lo necesita, porque sus reuniones ya están en su perfil. El banner debería aparecer solo si no hay sesión y hay al menos una reunión reciente. Y en la vista nueva conviene ofrecer "Inicia sesión para no perderlas"." y con "mensaje cambia, no se suma: cuando hay reuniones recientes, el mismo banner amarillo pasa de "No necesitas cuenta para crear una reunión" a "Tienes 3 reuniones recientes · Ver ›".". no pondria quitar de la lista en la nueva vista, con el resto estoy de acuerdo. tambien, por mientras, para 4, la descripcion se ve como un campo mas en ver info
+
+**Decisión:** D-49, D-51
+
+**Claude (síntesis):** Armó la sección 2 con lo decidido: inicio con y sin recientes y vista «Reuniones recientes» (aviso del caché, tarjetas con Abrir y Copiar link, invitación a iniciar sesión, vista vacía), en móvil y escritorio y sin «Quitar de la lista». Anotó que por ahora la descripción se ve como un campo más en Ver info.
+
+---
+
+### 249 · 2026-11-28 02:40
+
+**Mensaje:**
+
+> esto "Se guardan en este navegador. Si limpias el caché, desaparecen." lo pondria en amarillo o rojo. esto "¿Quieres conservarlas?
+> Inicia sesión para no perderlas.
+> Iniciar sesión con Google" que quede fijo abajo, similar a hoja inferior, en mobile, en desktop aun no se, quizas un panel a la derecha. tambien en desktop las reuniones en dos columnas
+
+**Decisión:** D-49
+
+**Claude (síntesis):** Puso el aviso del caché en amarillo (no rojo, porque es un aviso y no un error) y dejó la invitación a iniciar sesión fija abajo, como hoja inferior, en móvil. En escritorio puso dos columnas de reuniones y ofreció dos opciones para la invitación (A, panel a la derecha; B, barra fija abajo).
+
+---
+
+### 250 · 2026-11-28 02:43
+
+**Mensaje:**
+
+> siento que en A, es el mismo tipo de caja que las reus, quizas pondria una linea divisoria y no le pondria caja
+
+**Decisión:** D-49
+
+**Claude (síntesis):** Cambió la opción A de escritorio: sin caja, con una línea divisoria vertical entre la lista y la invitación. Publicó sin volver a mirar el resultado, por ser un cambio de estilo.
+
+---
+
+### 251 · 2026-11-28 02:44
+
+**Mensaje:**
+
+> ya, me gusta, aunque quizas dejaria una columna para las reus, asi no tenemos que ensanchar la vista
+
+**Decisión:** D-49
+
+**Claude (síntesis):** Dejó una sola columna de reuniones con la invitación a la derecha, separada por la línea, y quitó la opción B. Resumió lo que cierra el punto 2 y pasó al punto 3 (editar mi respuesta).
+
+---
+
+### 252 · 2026-11-28 02:46
+
+**Mensaje:**
+
+> quedo feo ahora, haz variaciones de como poner lo de google en desktop
+
+**Decisión:** D-49
+
+**Claude (síntesis):** Agregó 20 variaciones de dónde poner «Iniciar sesión con Google» en escritorio (cinco ubicaciones por cuatro estilos de botón) y quitó la maqueta que no gustó. Recomendó la franja bajo el título o la barra flotante centrada.
+
+---
+
+### 253 · 2026-11-28 02:50
+
+**Mensaje:**
+
+> 2.4 y dejalo fijo (sticky). para 3, me gustaria solo cambiar el boton, pero que si no se apreta diga algo como solo lectura en la vista, y si se apreta, que el boton cambie a dejar de editar o cancelar, no se si se entiende
+
+**Decisión:** D-49, D-50
+
+**Claude (síntesis):** Cerró la sección 2 con la franja bajo el título, fija (sticky). Para la sección 3 dibujó el flujo pedido: «Solo lectura» con botón «Editar mi respuesta», luego «Editando» con «Dejar de editar» o «Cancelar» y «Guardar cambios», y una confirmación al cancelar con cambios.
+
+---
+
+### 254 · 2026-11-28 02:53
+
+**Mensaje:**
+
+> me gusta, lo unico que no me convence es "
+>
+> *[texto pegado]* ¿Descartar los cambios?
+> Tu respuesta vuelve a como estaba guardada.
+>
+> Seguir editando
+> Descartar
+>
+> "
+
+**Decisión:** D-50
+
+**Claude (síntesis):** Reemplazó el popup de descartar por un aviso con «Deshacer» y planteó otras dos opciones (sin aviso, o confirmación en el mismo botón).
+
+---
+
+### 255 · 2026-11-28 02:54
+
+**Mensaje:**
+
+> noo, estaba bien como era antes, solo no me convencia el texto
+
+**Decisión:** D-50
+
+**Claude (síntesis):** Reconoció el malentendido, devolvió el popup y cambió solo el texto: título «Tienes cambios sin guardar», texto «Si sales ahora, se pierden.», botones «Seguir editando» y «Salir sin guardar». Ofreció dos redacciones alternativas.
+
+---
+
+### 256 · 2026-11-28 02:56
+
+**Mensaje:**
+
+> es que el texto no cabe en los botones
+
+**Decisión:** D-50
+
+**Claude (síntesis):** Apiló los dos botones del popup, uno sobre otro y a todo el ancho, para que el texto quepa. Avisó que no lo probó en un móvil real y que apilados caben en cualquier ancho.
+
+---
+
+### 257 · 2026-11-28 02:58
+
+**Mensaje:**
+
+> si. ahora en 4, dejar esto "la descripción se ve como un campo más dentro de “Ver info”. Aquí se prueba además cómo mostrar las respuestas del grupo en móvil mientras se marca." y no considerar ". Tampoco veían las respuestas del grupo mientras marcaban." ya que por temas de espacio no es posible hacerlo en tamaño celular
+
+**Decisión:** D-51
+
+**Claude (síntesis):** Rehízo la sección 4: la descripción es el primer campo de «Ver info» y solo aparece si existe. Dejó anotado como descartado mostrar las respuestas del grupo en móvil por falta de espacio y propuso 20 variaciones de cómo agregar el campo al crear.
+
+---
+
+### 258 · 2026-11-28 03:01
+
+**Mensaje:**
+
+> en 5, hay que actualizar, ya que ya "hicimos cambios" en la vista. 4.3, alto fijo de la caja de texto de 3 lineas y contador de caracteres
+
+**Decisión:** D-51, D-52
+
+**Claude (síntesis):** Cerró la sección 4 con la 4.3: fila plegable «Descripción · opcional», cuadro de alto fijo de 3 líneas y contador 0/200. Actualizó la sección 5 con «Concretar horario» y «Eliminar» y propuso 20 variaciones de nombres y ayudas para los campos confusos.
+
+---
+
+### 259 · 2026-11-28 03:07
+
+**Mensaje:**
+
+> yo lo dejaria como esta, y cuando se despliegue cada campo pondria una linea con una breve explicacion, si es que no esta actualmente, y una explicacion un poco mas extensa en el modal de primera visita
+
+**Decisión:** D-52
+
+**Claude (síntesis):** Armó la sección 5 con la decisión: dejar los nombres, cambiar «Regla» por «Bloqueo» y agregar una línea breve de explicación por campo (en verde lo nuevo, en lila lo que ya existía). La explicación más larga queda en el modal de primera visita.
+
+---
+
+### 260 · 2026-11-28 03:10
+
+**Mensaje:**
+
+> me di cuenta recien, que aca en 4 "Abierta: cuadro de alto fijo de 3 líneas y contador de caracteres (el texto se desplaza dentro del cuadro)." lo renderizaste o mostraste mal, poque pusiste toda la seccion de descripcion de gris. para 5, puedes mostrarme como quedaria?
+
+**Decisión:** D-51, D-52
+
+**Claude (síntesis):** Corrigió la sección 4: la fila abierta se había dibujado sobre el fondo lila en vez del blanco real. Rehízo la sección 5 mostrando cómo quedarían los campos desplegados en móvil y escritorio, con la línea de explicación arriba del contenido.
+
+---
+
+### 261 · 2026-11-28 03:14
+
+**Mensaje:**
+
+> esta ok. ahora en 6, me gusta 6.3, y le pondria una redireccion a how to. eso si, hay que dejarlo con una altura fija
+
+**Decisión:** D-52
+
+**Claude (síntesis):** Rehízo la sección 6 con la variación 6.3 (acordeón): encabezado y botones fijos, lista con scroll interno, enlace «Ver el How to completo ›» y alto fijo. Listó nueve filas de contenido.
+
+---
+
+### 262 · 2026-11-28 03:15
+
+**Mensaje:**
+
+> quizas, enves de el contenido del modal podriamos redirigir a how to, que opinas? en terminos de ui/ux, cual de las dos es mejor
+
+**Decisión:** D-52
+
+**Claude (síntesis):** Comparó modal contra redirigir al How to y recomendó un modal corto con enlace. Argumentó que solo redirigir repite el problema del informe (ayuda separada del flujo) y que los modales largos se descartan sin leer, y propuso dejar solo los términos que confundieron (cuatro filas).
+
+---
+
+### 263 · 2026-11-28 03:16
+
+**Mensaje:**
+
+> me gusta "Solo los términos que confundieron: integrantes clave, cada bloque dura, bloquear horarios y tags. Son 4 filas, no 9." le pondria un mensaje antes, como, "una explicacion sobre los campos mas confusos" o algo asi
+
+**Decisión:** D-52
+
+**Claude (síntesis):** Dejó el modal corto con el propósito arriba, la frase «Una explicación de los campos más confusos» y cuatro filas en acordeón (cada bloque dura, bloquear horarios, integrantes clave, tags). Ofreció frases alternativas.
+
+---
+
+### 264 · 2026-11-28 03:18
+
+**Mensaje:**
+
+> no me gusta como queda la combinacion entre estas dos cosas "Crea una encuesta de horarios: tu grupo marca cuándo puede y tú eliges el mejor.
+> Una explicación de los campos más confusos" siento que es demasiado, quizas podria estar mas separado?
+
+**Decisión:** D-52
+
+**Claude (síntesis):** Separó las dos partes del modal: el propósito pasó a un párrafo normal sin recuadro, con más aire y una línea divisoria. La frase de la lista quedó como subtítulo en negrita.
+
+---
+
+### 265 · 2026-11-28 03:20
+
+**Mensaje:**
+
+> un poco mejor, pero ahora la linea se ve como las lineas del accordeon
+
+**Decisión:** D-52
+
+**Claude (síntesis):** Quitó la línea para que no se confundiera con las del acordeón: el acordeón quedó dentro de una caja redondeada lila y la frase fuera de la caja, con el alto fijo intacto.
+
+---
+
+### 266 · 2026-11-28 03:21
+
+**Mensaje:**
+
+> me gusta. 7.4, no negro, y aparte, que al abrir el faq desde navbar, se abra en la vista correspondiente
+
+**Decisión:** D-53
+
+**Claude (síntesis):** Rehízo la sección 7: aviso blanco con borde, arriba (abajo tapaba el botón), con «Respuesta guardada» y «¿Te equivocaste? Mira cómo editar» enlazado a la pregunta del FAQ. Definió que FAQ y How to de la barra abren en la sección de la pantalla actual y mostró la tabla de correspondencias.
+
+---
+
+### 267 · 2026-11-28 03:24
+
+**Mensaje:**
+
+> falta un poco de espacio dentro del aviso, en desktop haria el aviso mas ancho. 8.2
+
+**Decisión:** D-50, D-53
+
+**Claude (síntesis):** Dio más aire al aviso y lo ensanchó en escritorio. Cerró la sección 8 con la 8.2: «Borrar selección» como enlace junto al contador, sin confirmación y con aviso «Deshacer», que no aparece en solo lectura.
+
+---
+
+### 268 · 2026-11-28 03:27
+
+**Mensaje:**
+
+> en mobile en "4 bloques · 1 cambio sin guardar · Borrar selección" se desplaza a dos lineas,  hay que ver como solucionar eso (quizas basta con que siempre este en una segunda linea). quizas a los avisos les pondria un poco de amarillo (el del resto de la pagina), pero no se si quede bien
+
+**Decisión:** D-50, D-54
+
+**Claude (síntesis):** Dejó «Borrar selección» siempre en una segunda línea, con el espacio reservado para que los botones no se muevan. Propuso tres opciones de amarillo para los avisos (B amarillo completo, C blanco con círculo amarillo, D amarillo pálido) y recomendó la C.
+
+---
+
+### 269 · 2026-11-28 03:30
+
+**Mensaje:**
+
+> C, y para todos los "avisos" que sea asi. Trabaja en dev, no hagas commit sin mi permiso. Para la implementacion yo haria lo siguiente, haz un plan, donde se implemente todo en orden, segun que cosas del codigo tocan, luego valida que los flujos funcionen bien, simulandolos todos, y luego en un artifact como este "https://claude.ai/artifact/E1ZKV3GruDn6ekMJmhJRDj#page-dcb81aee8d83" pon los screenshots de los flujos que cambiaron, o vistas que cambiaron, en modo mobile y desktop, para que yo valide al final. tambien, que corras un skill de revision de codigo
+
+**Decisión:** D-54
+
+**Claude (síntesis):** Eligió la C para todos los avisos y dejó establecido que se trabaja solo en `dev`, sin commit sin permiso. Lanzó tres agentes de exploración en paralelo (responder; crear, ayuda y barra; servidor y pruebas) para armar el plan, que se implementó y validó después, y que el resultado se muestre en un artifact tipo Design.
+
+---
+
+### 270 · 2026-11-28 09:54
+
+**Mensaje:**
+
+> apruebo lo del artifact. acepto esto "aceptas que editar y eliminar basten con el nombre de organizado"
+
+**Decisión:** D-48
+
+**Claude (síntesis):** Anotó que se aprobó el artifact de capturas y que se acepta que editar y eliminar basten con el nombre de organizador; lo dejó escrito en `hallazgos-y-cambios.md` como riesgo aceptado.
+
+---
