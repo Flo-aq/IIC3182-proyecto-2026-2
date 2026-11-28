@@ -13,10 +13,11 @@ import { cn } from "@/lib/utils";
 const ANCHO = "mx-auto w-full max-w-2xl md:max-w-3xl lg:max-w-5xl";
 
 /**
- * Elige la sección y la pestaña de la dirección (por ejemplo, /how-to#perfil) antes de que el navegador pinte. El servidor
- * no conoce el `#`, así que sin esto se vería un instante la primera sección y después saltaría a la elegida.
+ * Elige la sección y la pestaña de la dirección antes de que el navegador pinte (por ejemplo, /how-to#perfil, o /faq#editar-respuesta,
+ * que además abre esa pregunta). El servidor no conoce el `#`, así que sin esto se vería un instante la primera sección y después
+ * saltaría a la elegida. El `#` puede ser el id de una sección o el de una pregunta: en ese caso se busca su sección.
  */
-const ELEGIR_SECCION = `(function(){var h=location.hash.slice(1);var p=document.querySelectorAll('[data-seccion-ayuda]');var ok=false;p.forEach(function(e){if(e.getAttribute('data-seccion-ayuda')===h)ok=true});if(!ok)return;p.forEach(function(e){e.hidden=e.getAttribute('data-seccion-ayuda')!==h});document.querySelectorAll('[data-pestana-ayuda]').forEach(function(e){e.setAttribute('aria-selected',String(e.getAttribute('data-pestana-ayuda')===h))})})()`;
+const ELEGIR_SECCION = `(function(){var h=location.hash.slice(1);if(!h)return;var p=document.querySelectorAll('[data-seccion-ayuda]');var s=h;var el=null;var ok=false;p.forEach(function(e){if(e.getAttribute('data-seccion-ayuda')===h)ok=true});if(!ok){el=document.getElementById(h);var c=el&&el.closest('[data-seccion-ayuda]');if(!c)return;s=c.getAttribute('data-seccion-ayuda')}p.forEach(function(e){e.hidden=e.getAttribute('data-seccion-ayuda')!==s});document.querySelectorAll('[data-pestana-ayuda]').forEach(function(e){e.setAttribute('aria-selected',String(e.getAttribute('data-pestana-ayuda')===s))});if(el&&el.tagName==='DETAILS'){el.open=true;setTimeout(function(){el.scrollIntoView({block:'center'})},0)}})()`;
 
 const Titulo = ({ titulo, intro }: { titulo: string; intro?: string }) => (
   <>

@@ -31,11 +31,25 @@ export function SeccionesAyuda({
   const base = useId();
   const [activa, setActiva] = useState(secciones[0].id);
 
-  // La sección de la dirección solo se conoce en el navegador: se lee al abrir y cada vez que cambia.
+  // La sección de la dirección solo se conoce en el navegador: se lee al abrir y cada vez que cambia. El `#` puede ser una
+  // sección (/faq#responder) o una pregunta (/faq#editar-respuesta): en ese caso se abre su sección y la pregunta.
   useEffect(() => {
     const leer = () => {
       const id = window.location.hash.slice(1);
-      if (secciones.some((s) => s.id === id)) setActiva(id);
+      if (!id) return;
+      if (secciones.some((s) => s.id === id)) {
+        setActiva(id);
+        return;
+      }
+      const el = document.getElementById(id);
+      const seccion = el?.closest<HTMLElement>("[data-seccion-ayuda]")?.dataset.seccionAyuda;
+      if (!el || !seccion) return;
+      setActiva(seccion);
+      if (el instanceof HTMLDetailsElement) {
+        el.open = true;
+        // Espera a que la sección deje de estar oculta para poder llevar la pregunta al centro de la pantalla.
+        setTimeout(() => el.scrollIntoView({ block: "center" }), 60);
+      }
     };
     leer();
     window.addEventListener("hashchange", leer);

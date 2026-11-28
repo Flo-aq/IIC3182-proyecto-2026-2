@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 export function PerfilSinCuenta() {
   return (
     <div className={PAGINA}>
-      <BarraSuperior />
+      <BarraSuperior ayuda="perfil" />
       <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-16 text-center">
         <span className="grid size-14 place-items-center rounded-full bg-accent text-primary">
           <User aria-hidden="true" className="size-6" />

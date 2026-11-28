@@ -88,7 +88,7 @@ export function itemsCrear(pasos: string[]): Item[] {
     paso(3, pasos[2], APUNTES_CREAR[2], [
       {
         foto: "crear-bloqueos",
-        alt: "La fila Bloquear horarios, con una regla",
+        alt: "La fila Bloquear horarios, con un bloqueo",
         leyenda: "Bloquear horarios",
       },
       {
@@ -254,7 +254,7 @@ export function itemsAvisos(pasos: string[]): Item[] {
   ];
 }
 
-/** Cerrar la reunión: cuatro pasos, cada uno con la foto del popup en que ocurre. */
+/** Concretar el horario: cuatro pasos, cada uno con la foto del popup en que ocurre. */
 export function itemsCerrar(pasos: string[]): Item[] {
   return [
     paso(1, pasos[0], APUNTES_CERRAR[0]),
@@ -267,7 +267,7 @@ export function itemsCerrar(pasos: string[]): Item[] {
     paso(3, pasos[2], APUNTES_CERRAR[2], [
       {
         foto: "cerrar-confirmar",
-        alt: "El popup que pide confirmar el horario antes de cerrar, en el celular",
+        alt: "El popup que pide confirmar el horario antes de concretarlo, en el celular",
       },
     ]),
     paso(4, pasos[3], APUNTES_CERRAR[3], [
@@ -313,13 +313,13 @@ export function itemsPerfil(): Item[] {
     nota(NOTAS_PERFIL.abierta, [
       {
         foto: "perfil-abierta",
-        alt: "Una reunión abierta de la lista, con los botones para cerrarla, ver el aviso y copiar el link, en el celular",
+        alt: "Una reunión abierta de la lista, con los botones para concretar el horario, ver el aviso y copiar el link, en el celular",
       },
     ]),
     nota(NOTAS_PERFIL.cerrada, [
       {
         foto: "perfil-cerrada",
-        alt: "Una reunión cerrada de la lista, con la etiqueta Cerrada, en el celular",
+        alt: "Una reunión con el horario concretado, con la etiqueta Concretada, en el celular",
       },
     ]),
     nota(NOTAS_PERFIL.plantillas, [

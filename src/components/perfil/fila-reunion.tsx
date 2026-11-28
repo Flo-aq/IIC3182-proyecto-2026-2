@@ -189,9 +189,9 @@ export function FilaReunion({ reunion: r, tags, editando, onQuitarTag, onAgregar
           ) : (
             <>
               {r.rol === "creada" && (
-                <Button type="button" variant="outline" className={cn(BOTON_ICONO, "text-primary")} aria-haspopup="dialog" aria-label={`Cerrar la reunión ${r.titulo}`} onClick={onCerrar}>
+                <Button type="button" variant="outline" className={cn(BOTON_ICONO, "text-primary")} aria-haspopup="dialog" aria-label={`Concretar el horario de la reunión ${r.titulo}`} onClick={onCerrar}>
                   <CalendarCheck />
-                  <span className="hidden lg:inline">Cerrar</span>
+                  <span className="hidden lg:inline">Concretar</span>
                 </Button>
               )}
               <AvisoBoton reunion={r} onAviso={onAviso} onQuitarAviso={onQuitarAviso} />
@@ -209,7 +209,7 @@ export function FilaReunion({ reunion: r, tags, editando, onQuitarTag, onAgregar
         </Badge>
         {r.cerrada && (
           <Badge variant="lima" render={<li />}>
-            Cerrada
+            Concretada
           </Badge>
         )}
         {r.tags.map((t) => (

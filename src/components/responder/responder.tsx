@@ -13,7 +13,8 @@ import { type ReunionConRespuestas, columnasDe, esSemanal, mapaBloqueados, seman
 import { textoBloque } from "@/lib/reunion/cierre";
 import { Compartir } from "./compartir";
 import { Confirmada } from "../compartidos/confirmada";
-import { DetallesDialog } from "./detalles-dialog";
+import { DescartarDialog } from "./dialogos/descartar-dialog";
+import { DetallesDialog } from "./dialogos/detalles-dialog";
 import { Grilla } from "./grilla/grilla";
 import { Acceso, MenuUsuario } from "./identidad";
 import { Leyenda } from "./grilla/leyenda";
@@ -22,6 +23,9 @@ import { PieGuardar } from "./pie-guardar";
 import { QuienPuede, QuienPuedeVacio } from "./grilla/quien-puede";
 import { useRefrescoAutomatico, useRespuesta } from "./use-respuesta";
 import { useTarjetaCompartir } from "./use-tarjeta-compartir";
+
+/** La sección de la ayuda que corresponde a cada pestaña (en pantalla ancha, donde se ve todo junto, es la de responder). */
+const AYUDA_POR_PESTANA = ["responder", "respuestas", "compartir"] as const;
 
 /** Pantalla de quien recibe el link: marca cuándo puede, mira al grupo y comparte el estado. */
 type Props = { datos: ReunionConRespuestas; esDuenoCuenta: boolean; cuentaNombre: string | null; nombreGuardado: string | null };
@@ -50,12 +54,19 @@ export function Responder({ datos, esDuenoCuenta, cuentaNombre, nombreGuardado }
     marcados,
     textoHoras,
     sinCambios,
+    cambios,
+    solectura,
+    empezarEditar,
+    cancelarEdicion,
+    borrarSeleccion,
     continuar,
     cambiarNombre,
     guardar,
   } = useRespuesta(datos, esDuenoCuenta, cuentaNombre, nombreGuardado);
   const [pestana, setPestana] = useState(0);
   const [verDetalles, setVerDetalles] = useState(false);
+  /** El popup de "Tienes cambios sin guardar" al cancelar la edición. */
+  const [descartar, setDescartar] = useState(false);
   const [semana, setSemana] = useState(0);
   const [fijado, setFijado] = useState<string | null>(null);
   const [visto, setVisto] = useState<string | null>(null);
@@ -91,8 +102,14 @@ export function Responder({ datos, esDuenoCuenta, cuentaNombre, nombreGuardado }
       textoHoras={textoHoras}
       sinGuardar={guardadas === null}
       sinCambios={sinCambios}
+      cambios={cambios}
+      solectura={solectura}
       guardando={guardando}
       onGuardar={guardar}
+      onEditar={empezarEditar}
+      // Sin cambios, salir es directo; con cambios, antes se pregunta.
+      onSalir={() => (sinCambios ? cancelarEdicion() : setDescartar(true))}
+      onBorrar={borrarSeleccion}
     />
   );
 
@@ -107,6 +124,7 @@ export function Responder({ datos, esDuenoCuenta, cuentaNombre, nombreGuardado }
       )}
       {/* Con cuenta, arriba va el menú de la cuenta (Mi perfil y Cerrar sesión); el del nombre es solo para quien responde sin cuenta. */}
       <BarraSuperior
+        ayuda={escritorio ? "responder" : AYUDA_POR_PESTANA[pestana]}
         cuenta={listo && !hayCuenta ? <MenuUsuario nombre={nombre.trim()} clave={esClave} editando={retomada !== null} onCambiar={cambiarNombre} /> : undefined}
       />
 
@@ -186,7 +204,14 @@ export function Responder({ datos, esDuenoCuenta, cuentaNombre, nombreGuardado }
                   <Confirmada slug={slug} reunion={r} bloque={cerrada} enlace={enlace} />
                 </div>
               )}
-              {!cerrada && escritorio && <Encabezado titulo="Mi horario" pista={listo ? "toca o arrastra para rellenar" : undefined} />}
+              {/* Con una respuesta guardada, el título lleva la marca "Solo lectura" o "Editando" (en el celular también, sin pestañas de por medio). */}
+              {!cerrada && (escritorio || (listo && guardadas !== null)) && (
+                <Encabezado
+                  titulo="Mi horario"
+                  estado={listo && guardadas !== null ? (solectura ? "lectura" : "edicion") : undefined}
+                  pista={listo ? (solectura ? "tu respuesta está guardada" : "toca o arrastra para rellenar") : undefined}
+                />
+              )}
               {!cerrada && escritorio && listo && semanal && <NavSemana columnas={columnas} semana={semana} total={semanas.length} onSemana={setSemana} />}
               {!cerrada && !listo && escritorio && (
                 // En pantalla ancha, Mi horario se ve vacía y apagada detrás de la tarjeta del nombre.
@@ -214,10 +239,10 @@ export function Responder({ datos, esDuenoCuenta, cuentaNombre, nombreGuardado }
               )}
               {!cerrada && listo && (
                 <div className="min-h-0 flex-1">
-                  <Grilla reunion={r} columnas={columnas} bloqueados={bloqueados} modo="mia" mias={mias} onCambiar={cambiar} arrastrar={escritorio || !desbordaMia || pintar} onDesborda={setDesbordaMia} todosLosDias={escritorio} />
+                  <Grilla reunion={r} columnas={columnas} bloqueados={bloqueados} modo="mia" mias={mias} onCambiar={cambiar} arrastrar={escritorio || !desbordaMia || pintar} soloLectura={solectura} onDesborda={setDesbordaMia} todosLosDias={escritorio} />
                 </div>
               )}
-              {!cerrada && listo && desbordaMia && !escritorio && (
+              {!cerrada && listo && desbordaMia && !escritorio && !solectura && (
                 <Button type="button" variant="outline" className={`${BOTON.compacto} absolute right-3 bottom-3 z-10 bg-background shadow-md`} aria-pressed={pintar} onClick={() => setPintar((p) => !p)}>
                   {pintar ? <Hand /> : <PaintBucket />}
                   {pintar ? "Mover" : "Rellenar"}
@@ -272,6 +297,7 @@ export function Responder({ datos, esDuenoCuenta, cuentaNombre, nombreGuardado }
       )}
 
       <DetallesDialog open={verDetalles} onOpenChange={setVerDetalles} reunion={r} personas={datos.personas} />
+      <DescartarDialog open={descartar} onOpenChange={setDescartar} onSalir={cancelarEdicion} />
     </div>
   );
 }

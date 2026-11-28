@@ -41,6 +41,12 @@ export async function crearReunion(entrada: unknown, ownerId: string | null = nu
       }
       // El nombre del organizador es un extra, como los tags: si no se pudo guardar (por ejemplo, falta correr la migración
       // que crea la columna), la reunión ya está creada y se cierra solo con la llave del navegador.
+      // La descripción es otro extra: si falta la columna (migración sin correr), la reunión se crea igual, sin descripción.
+      const descripcion = r.descripcion?.trim();
+      if (descripcion) {
+        const { error: eDescripcion } = await db().from("events").update({ description: descripcion }).eq("id", id as string);
+        if (eDescripcion) console.error("descripción de la reunión", eDescripcion.message);
+      }
       const organizador = parsed.data.organizador;
       if (!ownerId && organizador) {
         const { error: eNombre } = await db().from("events").update({ owner_name: organizador }).eq("id", id as string);

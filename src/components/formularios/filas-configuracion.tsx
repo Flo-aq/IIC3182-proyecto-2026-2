@@ -10,10 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FIN_DEL_DIA, OPCIONES_BLOQUE, POR_DEFECTO, type Reunion, esTodoElDia, resumenBloques, sumarMinutos, textoHorario } from "@/lib/reunion";
+import { MAX_CLAVES } from "@/lib/reunion/limites";
 import { BloqueosEditor } from "./bloqueos-editor";
 import { HoraField } from "./hora-field";
 
-type FilaConfig = { id: string; etiqueta: string; obligatorio: boolean; resumen: string; contenido: ReactNode };
+/** `explicacion` es la línea breve que se ve arriba cuando la fila está abierta, para que se entienda qué se está eligiendo. */
+type FilaConfig = { id: string; etiqueta: string; obligatorio: boolean; resumen: string; explicacion?: string; contenido: ReactNode };
 
 type Opciones = {
   r: Reunion;
@@ -49,6 +51,7 @@ export function useFilasConfiguracion({ r, cambiar, nuevoId, reglasMalas, sinDia
       etiqueta: "Horario",
       obligatorio: true,
       resumen: textoHorario(r),
+      explicacion: "Entre qué horas del día se puede marcar.",
       contenido: (
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
@@ -77,6 +80,7 @@ export function useFilasConfiguracion({ r, cambiar, nuevoId, reglasMalas, sinDia
       etiqueta: "Cada bloque dura",
       obligatorio: true,
       resumen: `${r.bloqueMin} min`,
+      explicacion: "Cada casilla de la grilla vale este tiempo.",
       contenido: (
         <div className="flex flex-col gap-2">
           <ToggleGroup
@@ -107,7 +111,10 @@ export function useFilasConfiguracion({ r, cambiar, nuevoId, reglasMalas, sinDia
       id: "bloqueos",
       etiqueta: "Bloquear horarios",
       obligatorio: false,
-      resumen: r.bloqueos.length ? cantidad(r.bloqueos.length, "regla", "reglas") : "Ninguno",
+      resumen: r.bloqueos.length ? cantidad(r.bloqueos.length, "bloqueo", "bloqueos") : "Ninguno",
+      explicacion: sinDias
+        ? "Horas que nadie podrá marcar, por ejemplo el almuerzo."
+        : "Horas que nadie podrá marcar, por ejemplo el almuerzo. Un bloqueo puede valer para varios días.",
       contenido: <BloqueosEditor reunion={r} nuevoId={nuevoId} reglasInvalidas={reglasMalas} onChange={(bloqueos) => cambiar({ bloqueos })} sinDias={sinDias} />,
     },
     {
@@ -115,6 +122,7 @@ export function useFilasConfiguracion({ r, cambiar, nuevoId, reglasMalas, sinDia
       etiqueta: "Integrantes clave",
       obligatorio: false,
       resumen: r.claves ? String(r.claves) : "Ninguno",
+      explicacion: `Máximo ${MAX_CLAVES}, por ejemplo profe y ayudante. Su horario delimita la reunión: solo se sugieren bloques en que ellos pueden.`,
       contenido: (
         <div className="flex flex-col items-center gap-2 text-center">
           <div className="flex items-center gap-3">
@@ -122,11 +130,10 @@ export function useFilasConfiguracion({ r, cambiar, nuevoId, reglasMalas, sinDia
               <Minus />
             </Button>
             <output className="min-w-14 text-center font-heading text-2xl font-extrabold">{r.claves}</output>
-            <Button type="button" variant="outline" className="size-12 rounded-full" aria-label="Uno más" disabled={r.claves >= 2} onClick={() => cambiar({ claves: r.claves + 1 })}>
+            <Button type="button" variant="outline" className="size-12 rounded-full" aria-label="Uno más" disabled={r.claves >= MAX_CLAVES} onClick={() => cambiar({ claves: r.claves + 1 })}>
               <Plus />
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">Su horario delimita la reunión: solo se sugieren bloques en que ellos pueden.</p>
         </div>
       ),
     },
@@ -157,7 +164,10 @@ export function FilasAcordeon({ filas, abierto, onAbierto, malos }: { filas: Fil
               </span>
               <span className={`min-w-0 flex-1 truncate pl-3 text-right text-sm font-normal ${malo ? "text-destructive" : "text-muted-foreground"}`}>{f.resumen}</span>
             </AccordionTrigger>
-            <AccordionContent className="bg-background px-3.5 pt-3.5 pb-3.5">{f.contenido}</AccordionContent>
+            <AccordionContent className="bg-background px-3.5 pt-3.5 pb-3.5">
+              {f.explicacion && <p className="mb-3 text-xs text-muted-foreground">{f.explicacion}</p>}
+              {f.contenido}
+            </AccordionContent>
           </AccordionItem>
         );
       })}

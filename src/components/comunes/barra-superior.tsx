@@ -19,8 +19,9 @@ export function AvisoSuperior({ children }: { children: ReactNode }) {
 /**
  * La barra de arriba, igual en todas las pantallas (mismo alto, ancho y lugar de cada botón): logo para volver al inicio,
  * vínculos de ayuda, "+" para crear una reunión y la cuenta. `cuenta` reemplaza al botón de cuenta (por ejemplo, el menú de quien responde).
+ * `ayuda` es la sección de la ayuda que corresponde a esta pantalla: los vínculos de ayuda se abren directo ahí.
  */
-export function BarraSuperior({ cuenta }: { cuenta?: ReactNode }) {
+export function BarraSuperior({ cuenta, ayuda }: { cuenta?: ReactNode; ayuda?: string }) {
   return (
     <div className="mx-auto w-full shrink-0 lg:max-w-[88rem]">
       <header className={`flex h-12 items-center justify-between ${PAD}`}>
@@ -29,7 +30,7 @@ export function BarraSuperior({ cuenta }: { cuenta?: ReactNode }) {
           <span className={TITULO.medio}>WeMeet</span>
         </Link>
         <div className="flex items-center gap-1">
-          <EnlacesAyuda />
+          <EnlacesAyuda seccion={ayuda} />
           <Link href="/" aria-label="Crear una reunión" title="Crear una reunión" className={buttonVariants({ size: "icon", className: "size-9 rounded-full" })}>
             <Plus />
           </Link>

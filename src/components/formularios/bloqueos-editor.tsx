@@ -134,13 +134,13 @@ export function BloqueosEditor({ reunion, nuevoId, reglasInvalidas, onChange, si
           className={`flex flex-col gap-2 rounded-2xl border bg-background p-2.5 ${reglasInvalidas?.has(b.id) ? "border-destructive" : ""}`}
         >
           <div className="flex min-h-8 items-center justify-between gap-2">
-            <span className="pl-1.5 text-sm font-semibold">Regla {i + 1}</span>
+            <span className="pl-1.5 text-sm font-semibold">Bloqueo {i + 1}</span>
             <div className="flex items-center">
               <Button
                 type="button"
                 variant="ghost"
                 className={BOTON.texto}
-                aria-label={`Duplicar la regla ${i + 1}`}
+                aria-label={`Duplicar el bloqueo ${i + 1}`}
                 onClick={() => onChange(duplicarBloqueo(reunion, i, nuevoId))}
               >
                 <Copy />
@@ -150,7 +150,7 @@ export function BloqueosEditor({ reunion, nuevoId, reglasInvalidas, onChange, si
                 type="button"
                 variant="ghost"
                 className={BOTON.peligro}
-                aria-label={`Quitar la regla ${i + 1}`}
+                aria-label={`Quitar el bloqueo ${i + 1}`}
                 onClick={() => onChange(bloqueos.filter((x) => x.id !== b.id))}
               >
                 <Trash2 />
@@ -162,7 +162,7 @@ export function BloqueosEditor({ reunion, nuevoId, reglasInvalidas, onChange, si
             <DiasDeLaRegla
               regla={b}
               dias={dias}
-              etiqueta={`Días de la regla ${i + 1}`}
+              etiqueta={`Días del bloqueo ${i + 1}`}
               invalida={!!reglasInvalidas?.has(b.id)}
               onChange={(d) => cambiar(b.id, { dias: d })}
             />
@@ -173,7 +173,7 @@ export function BloqueosEditor({ reunion, nuevoId, reglasInvalidas, onChange, si
               onChange={(v) => cambiarDesde(b, v)}
               porDefecto={POR_DEFECTO.bloqueoDesde}
               max={ULTIMO_INICIO}
-              label={`Regla ${i + 1}: bloquear desde`}
+              label={`Bloqueo ${i + 1}: bloquear desde`}
             />
             <span aria-hidden="true" className="text-muted-foreground">
               –
@@ -184,7 +184,7 @@ export function BloqueosEditor({ reunion, nuevoId, reglasInvalidas, onChange, si
               porDefecto={POR_DEFECTO.bloqueoHasta}
               min={sumarMinutos(b.desde, 5)}
               medianoche
-              label={`Regla ${i + 1}: bloquear hasta`}
+              label={`Bloqueo ${i + 1}: bloquear hasta`}
             />
           </div>
         </div>
